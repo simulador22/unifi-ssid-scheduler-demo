@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Programar SSID</title>
+
+  <!-- Flatpickr CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      margin: 0;
+      padding: 20px;
+      color: #e5e7eb;
+    }
+    .container {
+      background: #1f2933;
+      padding: 25px;
+      max-width: 700px;
+      margin: auto;
+      border-radius: 10px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+    }
+    h1, h2, h3 { margin-top: 0; color: #f9fafb; }
+    label { font-weight: bold; }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #374151;
+      background: #111827;
+      color: #e5e7eb;
+    }
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+    button {
+      background: #2563eb;
+      color: white;
+      padding: 8px 12px;
+      border: none;
+      font-size: 14px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .btn-cancel { background: #b91c1c; }
+    .btn-cancel:hover { background: #991b1b; }
+    .flash {
+      padding: 10px;
+      background: #78350f;
+      border: 1px solid #fbbf24;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      color: #fef3c7;
+    }
+    .no-data { color: #9ca3af; font-style: italic; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    th, td { border: 1px solid #374151; padding: 6px; text-align: left; }
+    th { background: #111827; }
+    tr:nth-child(even) td { background: #1b2332; }
+    tr:nth-child(odd) td { background: #111827; }
+    .section { margin-bottom: 25px; }
+    .small-text {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: -10px;
+      margin-bottom: 10px;
+    }
+    .top-bar {
+      max-width: 700px;
+      margin: 0 auto 10px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #e5e7eb;
+      font-size: 14px;
+    }
+    .top-bar a { color: #93c5fd; text-decoration: none; }
+    .top-bar a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div><strong>SSID Scheduler</strong></div>
+  <div>
+    Usuario: <strong>{{ usuario }}</strong>
+    &nbsp;|&nbsp;
+    <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+  </div>
+</div>
+
+<div class="container">
+  <h2>Programar activación/desactivación de SSID</h2>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="section">
+    <form method="POST">
+
+      <label>Seleccionar site(s)</label>
+      <select name="sites" multiple size="6">
+        {% for site in sites %}
+          <option value="{{ site }}">{{ site }}</option>
+        {% endfor %}
+      </select>
+      <div class="small-text">Podés seleccionar uno o varios sites.</div>
+
+      <label>Seleccionar SSID</label>
+      <select name="ssid">
+        <option value="">-- Elegir SSID --</option>
+        {% for s in ssids %}
+          <option value="{{ s }}">{{ s }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Identificador / Ticket</label>
+      <input type="text" name="ticket" placeholder="Ej: REQ-1234" required>
+
+      <label>Fecha y hora de activación</label>
+      <input type="text" id="start_datetime" name="start_datetime" placeholder="AAAA-MM-DDThh:mm" required>
+
+      <label>Fecha y hora de desactivación</label>
+      <input type="text" id="end_datetime" name="end_datetime" placeholder="AAAA-MM-DDThh:mm" required>
+
+      <button type="submit">Programar</button>
+
+    </form>
+  </div>
+
+  <div class="section">
+    <h3>Programaciones futuras</h3>
+
+    {% if schedules and schedules|length > 0 %}
+      <table>
+        <thead>
+          <tr>
+            <th>Ticket</th>
+            <th>Site</th>
+            <th>SSID</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in schedules %}
+            <tr>
+              <td>{{ s.ticket }}</td>
+              <td>{{ s.site_label }}</td>
+              <td>{{ s.ssid }}</td>
+              <td>{{ s.start_display }}</td>
+              <td>{{ s.end_display }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('cancel_schedule') }}">
+                  <input type="hidden" name="ticket" value="{{ s.ticket }}">
+                  <input type="hidden" name="site_label" value="{{ s.site_label }}">
+                  <input type="hidden" name="ssid" value="{{ s.ssid }}">
+                  <input type="hidden" name="start_iso" value="{{ s.start_iso }}">
+                  <input type="hidden" name="end_iso" value="{{ s.end_iso }}">
+                  <input type="hidden" name="job_on" value="{{ s.job_on }}">
+                  <input type="hidden" name="job_off" value="{{ s.job_off }}">
+                  <button type="submit" class="btn-cancel">Cancelar</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="no-data">No hay programaciones cargadas.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+  const commonOptions = {
+    enableTime: true,
+    time_24hr: true,
+    dateFormat: "Y-m-d\\TH:i"
+  };
+  flatpickr("#start_datetime", commonOptions);
+  flatpickr("#end_datetime", commonOptions);
+</script>
+
+</body>
+</html>

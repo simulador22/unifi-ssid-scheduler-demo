@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login – SSID Scheduler</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      margin: 0;
+      padding: 20px;
+      color: #e5e7eb;
+    }
+    .container {
+      background: #1f2933;
+      padding: 25px;
+      max-width: 380px;
+      margin: 60px auto;
+      border-radius: 10px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.4);
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 15px;
+      text-align: center;
+      color: #f9fafb;
+    }
+    label { font-weight: bold; }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #374151;
+      background: #111827;
+      color: #e5e7eb;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      padding: 8px 12px;
+      border: none;
+      font-size: 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:hover { background: #1d4ed8; }
+    .error {
+      padding: 10px;
+      background: #7f1d1d;
+      border: 1px solid #fca5a5;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      color: #fee2e2;
+      font-size: 14px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>SSID Scheduler</h2>
+  <div class="subtitle">
+    Ingresá con tus credenciales (modo demo o autenticación externa configurable).
+  </div>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST">
+    <label>Usuario</label>
+    <input type="text" name="username" required>
+
+    <label>Contraseña</label>
+    <input type="password" name="password" required>
+
+    <button type="submit">Ingresar</button>
+  </form>
+</div>
+
+</body>
+</html>
